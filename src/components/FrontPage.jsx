@@ -1,12 +1,55 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import GoldenParticles from './GoldenParticles';
 import GraduationCap from './GraduationCap';
+import MusicToggle from './MusicToggle';
 import invitationData from '../data/invitationData';
 
 /**
- * Delicate corner botanical flourish SVG matching the airy stationery aesthetic.
+ * Delicate concentric laurel-accent halo ring SVG behind the 3D mortarboard.
+ */
+function GoldenHaloRing() {
+  return (
+    <svg
+      className="cap-stage__ring"
+      viewBox="0 0 320 320"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <circle
+        cx="160"
+        cy="160"
+        r="128"
+        stroke="url(#haloGoldGrad)"
+        strokeWidth="0.9"
+        strokeDasharray="6 8"
+      />
+      <circle
+        cx="160"
+        cy="160"
+        r="142"
+        stroke="rgba(193, 163, 109, 0.25)"
+        strokeWidth="0.6"
+      />
+      <circle cx="160" cy="32" r="2.8" fill="#D4B87F" />
+      <circle cx="288" cy="160" r="2.4" fill="#C6A96B" />
+      <circle cx="160" cy="288" r="2.8" fill="#D4B87F" />
+      <circle cx="32" cy="160" r="2.4" fill="#C6A96B" />
+      <defs>
+        <linearGradient id="haloGoldGrad" x1="0" y1="0" x2="320" y2="320" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#E6D2A8" stopOpacity="0.85" />
+          <stop offset="50%" stopColor="#C1A36D" stopOpacity="0.45" />
+          <stop offset="100%" stopColor="#E6D2A8" stopOpacity="0.85" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
+/**
+ * Delicate botanical corner flourish SVG matching the airy stationery aesthetic.
  */
 function BotanicalCorner({ className }) {
   return (
@@ -41,12 +84,6 @@ function BotanicalCorner({ className }) {
         strokeWidth="0.9"
         fill="rgba(216,195,154,0.14)"
       />
-      <path
-        d="M110 30 C124 34 138 28 148 16 C132 12 118 18 110 30 Z"
-        stroke="#C1A36D"
-        strokeWidth="0.9"
-        fill="rgba(216,195,154,0.12)"
-      />
       <circle cx="52" cy="70" r="2.2" fill="#D8C39A" />
       <circle cx="96" cy="36" r="2" fill="#D8C39A" />
       <circle cx="152" cy="14" r="1.8" fill="#C1A36D" />
@@ -55,11 +92,16 @@ function BotanicalCorner({ className }) {
 }
 
 /**
- * Scene 01–04 Cinematic Front Page.
- * Uses a coordinated GSAP timeline (~7.2s) while keeping the Open Invitation CTA
- * immediately interactive for visitors who wish to proceed right away.
+ * Creative Cinematic Front Page — Scenes 01–04 with silk veil parting,
+ * rising 3D mortarboard inside a rotating golden halo ring, staggered
+ * gold-foil typography reveal, and ambient graduation music control.
  */
-export default function FrontPage({ onOpenInvitation, isActive = true }) {
+export default function FrontPage({
+  onOpenInvitation,
+  isActive = true,
+  musicPlaying = false,
+  onToggleMusic,
+}) {
   const containerRef = useRef(null);
   const [ctaProminent, setCtaProminent] = useState(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
@@ -81,73 +123,100 @@ export default function FrontPage({ onOpenInvitation, isActive = true }) {
         defaults: { ease: 'power3.out' },
       });
 
-      // Scene 01 – Ambient light & initial particles fade in
+      // Scene 01 – Delicate silk envelope curtains part smoothly to reveal the sunlit stage
       tl.fromTo(
-        '.front-page__glow',
-        { opacity: 0, scale: 0.94 },
-        { opacity: 1, scale: 1, duration: 1.5, ease: 'power2.out' },
+        '.front-curtain__seam',
+        { scaleY: 0, opacity: 0.9 },
+        { scaleY: 1, opacity: 1, duration: 0.75, ease: 'power2.inOut' },
         0
       )
-        .fromTo(
-          '.front-page__topbar',
-          { opacity: 0, y: -12 },
-          { opacity: 1, y: 0, duration: 1.0 },
-          0.2
+        .to(
+          '.front-curtain__seam',
+          { opacity: 0, duration: 0.45 },
+          0.75
         )
-        // Scene 02 – Graduation cap rises gracefully from below
-        .fromTo(
-          '.cap-stage',
-          { opacity: 0, y: 54, scale: 0.84 },
-          { opacity: 1, y: 0, scale: 1, duration: 2.2, ease: 'power2.out' },
-          0.45
-        )
-        .fromTo(
-          '.cap-stage__halo',
-          { opacity: 0, scale: 0.7 },
-          { opacity: 1, scale: 1, duration: 1.9, ease: 'power2.out' },
+        .to(
+          '.front-curtain--left',
+          { xPercent: -102, duration: 1.35, ease: 'power3.inOut' },
           0.65
         )
-        // Scene 03 – Staggered celebratory typography
+        .to(
+          '.front-curtain--right',
+          { xPercent: 102, duration: 1.35, ease: 'power3.inOut' },
+          0.65
+        )
+        .fromTo(
+          '.front-page__bg-img',
+          { scale: 1.09, opacity: 0.65 },
+          { scale: 1.0, opacity: 1, duration: 2.2, ease: 'power2.out' },
+          0.35
+        )
+        .fromTo(
+          '.front-page__topbar',
+          { opacity: 0, y: -14 },
+          { opacity: 1, y: 0, duration: 1.0 },
+          1.0
+        )
+        // Scene 02 – Golden halo ring unfurls & 3D graduation cap rises gracefully
+        .fromTo(
+          '.cap-stage__halo',
+          { opacity: 0, scale: 0.55 },
+          { opacity: 1, scale: 1, duration: 1.8, ease: 'power2.out' },
+          1.1
+        )
+        .fromTo(
+          '.cap-stage__ring',
+          { opacity: 0, scale: 0.65, rotation: -35 },
+          { opacity: 0.85, scale: 1, rotation: 0, duration: 2.0, ease: 'power2.out' },
+          1.25
+        )
+        .fromTo(
+          '.cap-stage',
+          { opacity: 0, y: 64, scale: 0.82 },
+          { opacity: 1, y: 0, scale: 1, duration: 2.0, ease: 'power3.out' },
+          1.05
+        )
+        // Scene 03 – Poetic staggered celebratory typography
         .fromTo(
           '.front-page__eyebrow',
-          { opacity: 0, y: 18, letterSpacing: '0.46em' },
-          { opacity: 1, y: 0, letterSpacing: '0.34em', duration: 1.2 },
-          2.6
+          { opacity: 0, y: 18, letterSpacing: '0.48em' },
+          { opacity: 1, y: 0, letterSpacing: '0.34em', duration: 1.15 },
+          2.65
         )
         .fromTo(
           '.front-page__heading',
-          { opacity: 0, y: 24 },
-          { opacity: 1, y: 0, duration: 1.35 },
-          3.25
+          { opacity: 0, y: 26, clipPath: 'inset(0 0 100% 0)' },
+          { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', duration: 1.3 },
+          3.2
         )
         .fromTo(
           '.front-page__divider',
-          { opacity: 0, scaleX: 0.25 },
+          { opacity: 0, scaleX: 0.15 },
           { opacity: 1, scaleX: 1, duration: 1.0 },
           3.95
         )
         .fromTo(
           '.front-page__supporting',
-          { opacity: 0, y: 18 },
-          { opacity: 1, y: 0, duration: 1.25 },
-          4.35
+          { opacity: 0, y: 16 },
+          { opacity: 1, y: 0, duration: 1.15 },
+          4.3
         )
         .fromTo(
           '.front-page__script',
-          { opacity: 0, y: 14 },
-          { opacity: 1, y: 0, duration: 1.1 },
-          5.0
+          { opacity: 0, y: 14, scale: 0.96 },
+          { opacity: 1, y: 0, scale: 1, duration: 1.1 },
+          4.9
         )
-        // Scene 04 – Button becomes prominent (remains clickable throughout via CSS opacity/pointer-events)
+        // Scene 04 – Button softly glows into prominence (remains clickable at all times)
         .to(
           '.open-invitation-btn',
           {
-            scale: 1.03,
-            boxShadow: '0 14px 36px rgba(168, 139, 87, 0.26)',
-            duration: 0.75,
+            scale: 1.035,
+            boxShadow: '0 16px 38px rgba(168, 139, 87, 0.28)',
+            duration: 0.72,
             ease: 'power2.out',
           },
-          6.1
+          5.8
         )
         .to(
           '.open-invitation-btn',
@@ -157,7 +226,7 @@ export default function FrontPage({ onOpenInvitation, isActive = true }) {
             ease: 'power2.inOut',
             onComplete: () => setCtaProminent(true),
           },
-          6.85
+          6.52
         );
     }, containerRef);
 
@@ -172,16 +241,22 @@ export default function FrontPage({ onOpenInvitation, isActive = true }) {
       className="front-page"
       aria-label="Graduation invitation introduction"
     >
+      {/* Matching custom linen-silk & botanical background image */}
+      <div className="front-page__bg-img" aria-hidden="true" />
       <div className="front-page__glow" aria-hidden="true" />
-      <div className="front-page__shadow-rays" aria-hidden="true" />
       <div className="front-page__frame" aria-hidden="true" />
+
+      {/* Opening Silk Curtain Veil */}
+      <div className="front-curtain front-curtain--left" aria-hidden="true" />
+      <div className="front-curtain front-curtain--right" aria-hidden="true" />
+      <div className="front-curtain__seam" aria-hidden="true" />
 
       <BotanicalCorner className="front-page__corner-svg front-page__corner-svg--tl" />
       <BotanicalCorner className="front-page__corner-svg front-page__corner-svg--br" />
 
-      <GoldenParticles density={42} active={isActive} />
+      <GoldenParticles density={48} active={isActive} />
 
-      {/* Top Brand Bar + Skip Intro */}
+      {/* Top Brand Bar + Music + Skip Intro */}
       <header className="front-page__topbar">
         <div className="front-page__brand">
           <span className="front-page__brand-monogram" aria-hidden="true">
@@ -190,25 +265,33 @@ export default function FrontPage({ onOpenInvitation, isActive = true }) {
           <span>{brandName}</span>
         </div>
 
-        <button
-          type="button"
-          className="front-page__skip-btn"
-          onClick={onOpenInvitation}
-        >
-          {intro.skipLabel}
-        </button>
+        <div className="front-page__controls">
+          <MusicToggle isPlaying={musicPlaying} onToggle={onToggleMusic} />
+          <button
+            type="button"
+            className="front-page__skip-btn"
+            onClick={onOpenInvitation}
+          >
+            {intro.skipLabel}
+          </button>
+        </div>
       </header>
 
       {/* Main Centerpiece */}
       <main className="front-page__center">
         <div className="cap-stage">
           <div className="cap-stage__halo" aria-hidden="true" />
+          <GoldenHaloRing />
           <GraduationCap active={isActive} />
           <div className="cap-stage__shadow" aria-hidden="true" />
         </div>
 
         <div className="front-page__text">
-          <p className="front-page__eyebrow">{intro.eyebrow}</p>
+          <p className="front-page__eyebrow">
+            <Sparkles size={12} strokeWidth={1.6} aria-hidden="true" />
+            <span>{intro.eyebrow}</span>
+            <Sparkles size={12} strokeWidth={1.6} aria-hidden="true" />
+          </p>
 
           <h1 className="front-page__heading">{intro.mainHeading}</h1>
 
@@ -247,9 +330,7 @@ export default function FrontPage({ onOpenInvitation, isActive = true }) {
         </div>
       </main>
 
-      <footer className="front-page__footer">
-        {universityName}
-      </footer>
+      <footer className="front-page__footer">{universityName}</footer>
     </section>
   );
 }

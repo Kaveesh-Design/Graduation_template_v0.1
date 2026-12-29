@@ -162,11 +162,9 @@ const invitationData = {
     signOff: 'University Convocation Organising Committee',
   },
 
-  // Share metadata
-  share: {
-    title: 'University Convocation Ceremony Invitation',
-    text: 'You are warmly invited to the University Convocation Ceremony. View the official digital invitation, ceremony schedule, venue details, and parent/guardian pass information.',
-  },
+  // Replay Surprise control
+  replayButtonLabel: 'Replay Surprise',
+  replayCaption: 'Relive the opening celebration & music from the beginning',
 };
 
 export default invitationData;

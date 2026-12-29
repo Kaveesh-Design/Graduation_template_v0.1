@@ -1,6 +1,7 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import FrontPage from './components/FrontPage';
+import graduationMusic from './utils/graduationMusic';
 
 // Lazy load the formal invitation page for faster initial opening experience
 const InvitationPage = lazy(() => import('./components/InvitationPage'));
@@ -33,40 +34,72 @@ function InvitationFallback() {
 
 export default function App() {
   const [isOpened, setIsOpened] = useState(false);
+  const [replayKey, setReplayKey] = useState(0);
+  const [musicPlaying, setMusicPlaying] = useState(false);
 
-  // Scroll smoothly to top when transitioning into the invitation card
+  // Stop audio cleanly if the app unmounts
+  useEffect(() => {
+    return () => {
+      graduationMusic.stop();
+    };
+  }, []);
+
+  // Scroll smoothly to top when transitioning between intro and invitation
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [isOpened]);
+
+  const handleOpenInvitation = useCallback(async () => {
+    setIsOpened(true);
+    // Start matching ambient graduation music on this genuine user interaction
+    const started = await graduationMusic.start();
+    if (started) setMusicPlaying(true);
+  }, []);
+
+  const handleReplaySurprise = useCallback(async () => {
+    setIsOpened(false);
+    setReplayKey((prev) => prev + 1);
+    // Gently restart the graduation music from the beginning for the surprise replay
+    graduationMusic.stop();
+    const started = await graduationMusic.start();
+    setMusicPlaying(Boolean(started));
+  }, []);
+
+  const handleToggleMusic = useCallback(async () => {
+    const playing = await graduationMusic.toggle();
+    setMusicPlaying(playing);
+  }, []);
 
   return (
     <MotionConfig reducedMotion="user">
       <AnimatePresence mode="wait">
         {!isOpened ? (
           <motion.div
-            key="front-page"
+            key={`front-page-${replayKey}`}
             initial={{ opacity: 1 }}
             exit={{
               opacity: 0,
-              scale: 1.03,
+              scale: 1.035,
               filter: 'blur(4px)',
               transition: pageTransition,
             }}
           >
             <FrontPage
               isActive={!isOpened}
-              onOpenInvitation={() => setIsOpened(true)}
+              onOpenInvitation={handleOpenInvitation}
+              musicPlaying={musicPlaying}
+              onToggleMusic={handleToggleMusic}
             />
           </motion.div>
         ) : (
           <motion.div
             key="invitation-page"
-            initial={{ opacity: 0, scale: 0.985, y: 12 }}
+            initial={{ opacity: 0, scale: 0.98, y: 16 }}
             animate={{
               opacity: 1,
               scale: 1,
               y: 0,
-              transition: { duration: 0.78, ease: [0.22, 1, 0.36, 1] },
+              transition: { duration: 0.82, ease: [0.22, 1, 0.36, 1] },
             }}
             exit={{
               opacity: 0,
@@ -75,7 +108,11 @@ export default function App() {
             }}
           >
             <Suspense fallback={<InvitationFallback />}>
-              <InvitationPage onBackToIntro={() => setIsOpened(false)} />
+              <InvitationPage
+                onReplaySurprise={handleReplaySurprise}
+                musicPlaying={musicPlaying}
+                onToggleMusic={handleToggleMusic}
+              />
             </Suspense>
           </motion.div>
         )}
