@@ -1,0 +1,426 @@
+/* ==========================================================================
+   K&D Moments — Cinematic Front Page Styles
+   ========================================================================== */
+
+.front-page {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1rem, 4vw, 2.5rem);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 75% 58% at 50% 42%, rgba(255, 253, 248, 0.96) 0%, rgba(244, 236, 224, 0.65) 56%, rgba(235, 224, 206, 0.72) 100%);
+}
+
+/* Soft diagonal botanical sunlight glow matching reference photo */
+.front-page__glow {
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.8) 0%, transparent 45%),
+    radial-gradient(circle at 52% 40%, rgba(216, 195, 154, 0.28) 0%, transparent 48%),
+    radial-gradient(circle at 82% 84%, rgba(193, 163, 109, 0.16) 0%, transparent 42%);
+  animation: softAmbientDrift 14s ease-in-out infinite;
+}
+
+.front-page__shadow-rays {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    linear-gradient(
+      128deg,
+      rgba(255, 255, 255, 0.36) 0%,
+      rgba(255, 255, 255, 0) 28%,
+      rgba(166, 141, 106, 0.08) 38%,
+      rgba(255, 255, 255, 0.28) 54%,
+      rgba(166, 141, 106, 0.06) 66%,
+      rgba(255, 255, 255, 0) 100%
+    );
+}
+
+/* Delicate outer envelope frame */
+.front-page__frame {
+  position: fixed;
+  inset: clamp(10px, 2vw, 22px);
+  border: 1px solid rgba(193, 163, 109, 0.28);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.front-page__frame::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(193, 163, 109, 0.14);
+}
+
+/* Canvas golden dust particles */
+.golden-particles-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Top bar */
+.front-page__topbar {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.front-page__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-academic);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.front-page__brand-monogram {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--border-gold);
+  background: rgba(255, 255, 255, 0.65);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--gold-antique);
+}
+
+.front-page__skip-btn {
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(193, 163, 109, 0.4);
+  border-radius: var(--radius-pill);
+  padding: 0.42rem 0.95rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition:
+    background-color 0.3s var(--ease-luxury),
+    color 0.3s var(--ease-luxury),
+    border-color 0.3s var(--ease-luxury),
+    transform 0.3s var(--ease-luxury);
+}
+
+.front-page__skip-btn:hover {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--text-heading);
+  border-color: var(--gold-metallic);
+  transform: translateY(-1px);
+}
+
+/* Main centerpiece */
+.front-page__center {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 780px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin: auto 0;
+  padding: 0.5rem 0;
+}
+
+/* 3D Graduation Cap Stage */
+.cap-stage {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  height: clamp(220px, 34vh, 320px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: clamp(0.25rem, 1.5vh, 0.85rem);
+}
+
+.cap-stage__halo {
+  position: absolute;
+  width: clamp(190px, 44vw, 290px);
+  height: clamp(190px, 44vw, 290px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(216, 195, 154, 0.34) 0%,
+    rgba(233, 220, 193, 0.14) 50%,
+    transparent 74%
+  );
+  pointer-events: none;
+}
+
+.cap-stage__canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+
+.cap-stage__shadow {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(120px, 28vw, 185px);
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(56, 44, 30, 0.24) 0%,
+    rgba(56, 44, 30, 0.08) 52%,
+    transparent 78%
+  );
+  pointer-events: none;
+  animation: shadowPulse 4.8s ease-in-out infinite;
+}
+
+/* Static / SVG Fallback Cap */
+.cap-fallback {
+  width: clamp(210px, 48vw, 290px);
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: gentleFloat 4.8s ease-in-out infinite;
+  filter: drop-shadow(0 18px 24px rgba(48, 38, 28, 0.18));
+}
+
+.cap-fallback__tassel {
+  transform-origin: 150px 72px;
+  animation: subtleTasselSwing 4.2s ease-in-out infinite;
+}
+
+/* Typography Hierarchy */
+.front-page__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.45rem, 1.3vh, 0.85rem);
+  margin-bottom: clamp(1.35rem, 3vh, 2.2rem);
+}
+
+.front-page__eyebrow {
+  font-family: var(--font-body);
+  font-size: clamp(0.66rem, 1.6vw, 0.78rem);
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--gold-antique);
+}
+
+.front-page__heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.72rem, 4.6vw, 3.2rem);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.18;
+  color: var(--text-heading);
+}
+
+.front-page__supporting {
+  font-family: var(--font-academic);
+  font-size: clamp(1.18rem, 2.8vw, 1.62rem);
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+.front-page__script {
+  font-family: var(--font-script);
+  font-size: clamp(1.9rem, 4.2vw, 2.65rem);
+  line-height: 1;
+  color: var(--gold-metallic);
+  margin-top: 0.15rem;
+}
+
+/* Primary Invitation CTA Button */
+.front-page__cta-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.front-page__cta-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(193, 163, 109, 0.38);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.front-page__cta-ring--active {
+  animation: pulseRing 2.6s ease-out infinite;
+}
+
+.open-invitation-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 52px;
+  padding: 0.9rem 2.25rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--gold-metallic);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--text-heading);
+  font-family: var(--font-body);
+  font-size: clamp(0.72rem, 1.8vw, 0.8rem);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 26px rgba(138, 112, 68, 0.12);
+  backdrop-filter: blur(8px);
+  transition:
+    transform 0.38s var(--ease-luxury),
+    box-shadow 0.38s var(--ease-luxury),
+    background-color 0.38s var(--ease-luxury),
+    color 0.38s var(--ease-luxury),
+    border-color 0.38s var(--ease-luxury);
+}
+
+.open-invitation-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(216, 195, 154, 0.32) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.open-invitation-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  background: linear-gradient(135deg, #FBF8F1 0%, #EFE2CA 100%);
+  border-color: var(--gold-antique);
+  box-shadow: 0 14px 34px rgba(168, 139, 87, 0.26);
+}
+
+.open-invitation-btn:hover::before {
+  animation: shimmerSweep 1s ease forwards;
+}
+
+.open-invitation-btn:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.open-invitation-btn__icon {
+  color: var(--gold-antique);
+  transition: transform 0.35s var(--ease-luxury);
+  flex-shrink: 0;
+}
+
+.open-invitation-btn:hover .open-invitation-btn__icon {
+  transform: translateX(4px);
+}
+
+/* Footer caption */
+.front-page__footer {
+  position: relative;
+  z-index: 4;
+  text-align: center;
+  font-family: var(--font-academic);
+  font-size: 0.9rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Botanical corner accents on front page */
+.front-page__corner-svg {
+  position: absolute;
+  width: clamp(90px, 18vw, 175px);
+  height: auto;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.34;
+}
+
+.front-page__corner-svg--tl {
+  top: clamp(18px, 3vw, 34px);
+  left: clamp(18px, 3vw, 34px);
+}
+
+.front-page__corner-svg--br {
+  bottom: clamp(18px, 3vw, 34px);
+  right: clamp(18px, 3vw, 34px);
+  transform: rotate(180deg);
+}
+
+@media (max-width: 600px) {
+  .front-page {
+    padding: 1.15rem 1rem 1.4rem;
+  }
+
+  .front-page__brand {
+    font-size: 0.76rem;
+    letter-spacing: 0.15em;
+  }
+
+  .front-page__brand-monogram {
+    width: 26px;
+    height: 26px;
+    font-size: 0.62rem;
+  }
+
+  .cap-stage {
+    height: 225px;
+    margin-bottom: 0.2rem;
+  }
+
+  .open-invitation-btn {
+    padding: 0.85rem 1.7rem;
+    width: 100%;
+    max-width: 300px;
+  }
+
+  .front-page__cta-wrap {
+    width: 100%;
+    max-width: 300px;
+  }
+
+  .front-page__corner-svg {
+    opacity: 0.22;
+  }
+}
