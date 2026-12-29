@@ -61,7 +61,10 @@ function BotanicalCorner({ className }) {
  */
 export default function FrontPage({ onOpenInvitation, isActive = true }) {
   const containerRef = useRef(null);
-  const [ctaProminent, setCtaProminent] = useState(false);
+  const [ctaProminent, setCtaProminent] = useState(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
 
   useEffect(() => {
     const prefersReduced =
@@ -70,7 +73,6 @@ export default function FrontPage({ onOpenInvitation, isActive = true }) {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReduced) {
-      setCtaProminent(true);
       return undefined;
     }
 

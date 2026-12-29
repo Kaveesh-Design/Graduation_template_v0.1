@@ -1,122 +1,85 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
+import FrontPage from './components/FrontPage';
 
-function App() {
-  const [count, setCount] = useState(0)
+// Lazy load the formal invitation page for faster initial opening experience
+const InvitationPage = lazy(() => import('./components/InvitationPage'));
 
+const pageTransition = {
+  duration: 0.72,
+  ease: [0.22, 1, 0.36, 1],
+};
+
+function InvitationFallback() {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    <div
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontFamily: 'var(--font-academic)',
+        fontSize: '1.15rem',
+        letterSpacing: '0.16em',
+        textTransform: 'uppercase',
+        color: 'var(--gold-antique)',
+      }}
+      role="status"
+    >
+      Preparing Your Invitation…
+    </div>
+  );
 }
 
-export default App
+export default function App() {
+  const [isOpened, setIsOpened] = useState(false);
+
+  // Scroll smoothly to top when transitioning into the invitation card
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [isOpened]);
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <AnimatePresence mode="wait">
+        {!isOpened ? (
+          <motion.div
+            key="front-page"
+            initial={{ opacity: 1 }}
+            exit={{
+              opacity: 0,
+              scale: 1.03,
+              filter: 'blur(4px)',
+              transition: pageTransition,
+            }}
+          >
+            <FrontPage
+              isActive={!isOpened}
+              onOpenInvitation={() => setIsOpened(true)}
+            />
+          </motion.div>
+        ) : (
+          <motion.div
+            key="invitation-page"
+            initial={{ opacity: 0, scale: 0.985, y: 12 }}
+            animate={{
+              opacity: 1,
+              scale: 1,
+              y: 0,
+              transition: { duration: 0.78, ease: [0.22, 1, 0.36, 1] },
+            }}
+            exit={{
+              opacity: 0,
+              scale: 0.985,
+              transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
+            }}
+          >
+            <Suspense fallback={<InvitationFallback />}>
+              <InvitationPage onBackToIntro={() => setIsOpened(false)} />
+            </Suspense>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </MotionConfig>
+  );
+}

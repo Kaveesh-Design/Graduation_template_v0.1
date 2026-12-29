@@ -327,14 +327,18 @@ function MortarboardMesh({ reducedMotion }) {
  * Interactive 3D Graduation Cap Canvas with graceful fallback for low-power/non-WebGL devices.
  */
 export default function GraduationCap({ active = true }) {
-  const [canRender3D, setCanRender3D] = useState(true);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [canRender3D] = useState(() =>
+    typeof window !== 'undefined' ? supportsWebGL() : false
+  );
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
 
   useEffect(() => {
-    setCanRender3D(supportsWebGL());
     const mediaQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     if (mediaQuery) {
-      setReducedMotion(mediaQuery.matches);
       const listener = (event) => setReducedMotion(event.matches);
       mediaQuery.addEventListener?.('change', listener);
       return () => mediaQuery.removeEventListener?.('change', listener);
